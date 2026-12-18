@@ -4,6 +4,12 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-19
+
+### Fixed
+
+- Stacked column charts now choose a y-axis maximum with 5% headroom instead of rounding values such as 202 up to 500.
+
 ## [0.2.2] - 2026-10-30
 
 ### Added

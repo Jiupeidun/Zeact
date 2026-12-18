@@ -1,6 +1,6 @@
 {
   "name": "@kertin/zeact",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Scenario-tuned performance primitives for React 18",
   "keywords": [
     "react",
