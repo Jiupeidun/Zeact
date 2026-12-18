@@ -19,8 +19,14 @@ describe('StackedColumnChart', () => {
   it('adds finite positive layer values and chooses a readable scale', () => {
     expect(stackedColumnTotal(data[0]!, layers)).toBe(54);
     expect(stackedColumnTotal({ time: 1, values: { pullups: -3, squats: Number.NaN, kegels: 10 } }, layers)).toBe(10);
-    expect(niceStackedColumnMax(72)).toBe(100);
+    expect(niceStackedColumnMax(72)).toBe(76);
     expect(niceStackedColumnMax(0)).toBe(1);
+  });
+
+  it('keeps only a small headroom above the tallest stacked column', () => {
+    expect(niceStackedColumnMax(200)).toBe(210);
+    expect(niceStackedColumnMax(202)).toBe(220);
+    expect(niceStackedColumnMax(0.72)).toBeCloseTo(0.76);
   });
 
   it('maps pointer coordinates through the SVG meet scaling and centered inset', () => {

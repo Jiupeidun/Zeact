@@ -86,10 +86,9 @@ export function stackedColumnTotal(datum: StackedColumnDatum, layers: readonly S
 
 export function niceStackedColumnMax(value: number) {
   if (!Number.isFinite(value) || value <= 0) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(value));
-  const normalized = value / magnitude;
-  const nice = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-  return nice * magnitude;
+  // Use fine steps with 5% headroom so a value like 202 does not jump to 500.
+  const step = 10 ** Math.floor(Math.log10(value)) / 10;
+  return Math.ceil(value * 1.05 / step) * step;
 }
 
 function uniqueTickIndexes(length: number) {
