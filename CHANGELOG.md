@@ -4,6 +4,10 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+### Added
+
+- Added a dedicated Zeact favicon set for the demo site: a blue rounded tile with the white Z brand mark, shipped as SVG, a multi-size ICO fallback and an Apple touch icon.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
