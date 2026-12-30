@@ -1,6 +1,6 @@
 {
   "name": "@kertin/zeact",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Scenario-tuned performance primitives for React 18",
   "keywords": [
     "react",
@@ -10,6 +10,8 @@
     "realtime",
     "charts",
     "live-streaming",
+    "countdown",
+    "timer",
     "typescript"
   ],
   "type": "module",
@@ -37,6 +39,11 @@
       "types": "./dist/trade/index.d.ts",
       "import": "./dist/trade/index.js",
       "require": "./dist/trade/index.cjs"
+    },
+    "./countdown": {
+      "types": "./dist/countdown/index.d.ts",
+      "import": "./dist/countdown/index.js",
+      "require": "./dist/countdown/index.cjs"
     },
     "./live": {
       "types": "./dist/live/index.d.ts",

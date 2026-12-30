@@ -10,6 +10,7 @@ import {
   useQuoteTimeline,
 } from '@kertin/zeact/trade';
 import { useLiveLatency, useMediaState, useVideoFrames } from '@kertin/zeact/live';
+import { Countdown } from '@kertin/zeact/countdown';
 import './styles.css';
 
 interface Message {
@@ -207,6 +208,22 @@ function StackedVolumeChart({ theme }: { theme: 'light' | 'dark' }) {
   );
 }
 
+function CountdownDemo({ theme }: { theme: 'light' | 'dark' }) {
+  const [target] = useState(() => Date.now() + (((2 * 24 + 3) * 60 + 4) * 60 + 5) * 1_000 + 850);
+  return (
+    <section className="panel countdown-panel">
+      <div className="panel-heading">
+        <div><span className="eyebrow">NATIVE COUNTDOWN</span><h2>Apple-style timer</h2></div>
+        <span className="status-badge">Live</span>
+      </div>
+      <p className="countdown-caption">A self-ticking countdown with system digits and quiet unit labels.</p>
+      <div className="countdown-stage">
+        <Countdown target={target} theme={theme} size="lg" showDays />
+      </div>
+    </section>
+  );
+}
+
 function LiveDemo() {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [frame, setFrame] = useState({ mediaTime: 0, presentedFrames: 0 });
@@ -357,6 +374,7 @@ function App() {
         <ChatDemo />
         <PredictionChart theme={theme} />
         <StackedVolumeChart theme={theme} />
+        <CountdownDemo theme={theme} />
         <LiveDemo />
       </div>
 

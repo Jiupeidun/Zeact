@@ -54,6 +54,7 @@ try {
     'dist/hooks/index.js',
     'dist/chat/index.js',
     'dist/trade/index.js',
+    'dist/countdown/index.js',
     'dist/live/index.js',
     'dist/notify/index.js',
   ];
@@ -62,7 +63,7 @@ try {
     assert(includedFiles.has(file), `Published package is missing ${file}.`);
   }
 
-  assert(packResult.size < 150_000, `Package archive grew to ${packResult.size} bytes.`);
+  assert(packResult.size < 175_000, `Package archive grew to ${packResult.size} bytes.`);
 
   await writeFile(join(temporaryDirectory, 'package.json'), JSON.stringify({ private: true }));
   const tarball = join(temporaryDirectory, packResult.filename);
@@ -73,6 +74,7 @@ try {
     import * as hooks from '@kertin/zeact/hooks';
     import * as chat from '@kertin/zeact/chat';
     import * as trade from '@kertin/zeact/trade';
+    import * as countdown from '@kertin/zeact/countdown';
     import * as live from '@kertin/zeact/live';
     import * as notify from '@kertin/zeact/notify';
 
@@ -82,6 +84,8 @@ try {
       chat.VirtualChatList,
       trade.createQuoteStore,
       trade.StackedColumnChart,
+      countdown.Countdown,
+      countdown.CountdownDisplay,
       live.useMediaState,
       notify.ToastProvider,
     ];
@@ -93,9 +97,10 @@ try {
     const root = require('@kertin/zeact');
     const chat = require('@kertin/zeact/chat');
     const trade = require('@kertin/zeact/trade');
+    const countdown = require('@kertin/zeact/countdown');
     const live = require('@kertin/zeact/live');
     const notify = require('@kertin/zeact/notify');
-    if ([root.createKeyedStore, chat.VirtualChatList, trade.createQuoteStore, trade.StackedColumnChart, live.useMediaState, notify.ToastProvider]
+    if ([root.createKeyedStore, chat.VirtualChatList, trade.createQuoteStore, trade.StackedColumnChart, countdown.Countdown, countdown.CountdownDisplay, live.useMediaState, notify.ToastProvider]
       .some((value) => typeof value !== 'function')) process.exit(1);
   `);
   run('node', ['smoke.cjs'], temporaryDirectory);

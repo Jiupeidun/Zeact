@@ -4,6 +4,12 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- Added `@kertin/zeact/countdown` with `Countdown`, `CountdownDisplay`, `countdownValue` and `DEFAULT_COUNTDOWN_LABELS`. The component renders Apple-style system-font tabular digits, quiet unit labels and slim separators without flip tiles or gradients; it supports `sm` / `md` / `lg` sizes, light / dark / warm palettes, inherited text colour, optional labels, accessible labels, controlled `now`, one-shot completion callbacks and second-boundary ticking.
+
 ## [0.3.1] - 2026-12-30
 
 ### Changed

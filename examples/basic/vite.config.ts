@@ -13,6 +13,7 @@ export default defineConfig({
     alias: {
       '@kertin/zeact/chat': resolve(exampleRoot, '../../src/chat/index.ts'),
       '@kertin/zeact/trade': resolve(exampleRoot, '../../src/trade/index.ts'),
+      '@kertin/zeact/countdown': resolve(exampleRoot, '../../src/countdown/index.ts'),
       '@kertin/zeact/live': resolve(exampleRoot, '../../src/live/index.ts'),
     },
   },

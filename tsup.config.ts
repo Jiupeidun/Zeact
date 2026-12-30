@@ -6,6 +6,7 @@ export default defineConfig({
     'src/hooks/index.ts',
     'src/chat/index.ts',
     'src/trade/index.ts',
+    'src/countdown/index.ts',
     'src/live/index.ts',
     'src/notify/index.ts',
   ],

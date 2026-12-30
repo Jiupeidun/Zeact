@@ -250,6 +250,8 @@ pre { color: var(--body); font: 13px/1.9 var(--font-mono); margin: 0; padding: 2
 .legend span { align-items: center; color: var(--muted); display: flex; font-size: 12px; gap: 7px; }
 .legend i { border-radius: 50%; height: 7px; width: 7px; }
 .stacked-chart { height: 230px; }
+.countdown-caption { color: var(--muted); font-size: 15px; line-height: 1.5; margin: -4px 0 0; }
+.countdown-stage { align-items: center; display: flex; justify-content: center; min-height: 230px; padding: 24px 0; }
 
 .video-shell { aspect-ratio: 16 / 9; background: var(--bg); border-radius: 18px; overflow: hidden; position: relative; }
 .video-shell video { height: 100%; object-fit: cover; width: 100%; }

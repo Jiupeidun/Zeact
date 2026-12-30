@@ -26,6 +26,7 @@ Requirements: Node.js 20+ for development, React and React DOM 18.2+, and a mode
 | `@kertin/zeact/hooks` | Element size, visibility, reduced motion, latest values, and frame-coalesced state |
 | `@kertin/zeact/chat` | Anchored virtual chat/message timelines |
 | `@kertin/zeact/trade` | Quote stores, time series, realtime line charts, and stacked column charts |
+| `@kertin/zeact/countdown` | Apple-style countdown digits and self-ticking countdown timers |
 | `@kertin/zeact/live` | Media state, live-edge latency, and video-frame callbacks |
 | `@kertin/zeact/notify` | Centered Toast notifications |
 
@@ -84,6 +85,24 @@ series.append({ time: Date.now() / 1_000, value: 68_421.12 });
 ```
 
 Charts default to the light theme and also accept `dark` and `warm`. The exported `CHART_PALETTES`, `chartPalette`, `chartFont`, `chartToolbarStyle`, and `chartControlStyle` helpers expose the font, surfaces, labels, grid, positive/negative colours and control colours used by both components. `RealtimeLineChart` gives a single line the theme accent by default; pass `color` for a brand colour, or `positiveColor` / `negativeColor` to override candles, momentum, order-book depth and value emphasis. `StackedColumnChart` accepts `palette` overrides for its surface tokens. Area fills are flat and translucent, axis labels scale with the rendered chart, and segmented window controls use the same pill treatment as the blog.
+
+### Countdown
+
+`@kertin/zeact/countdown` provides an Apple-style timer display: large system-font tabular digits, quiet uppercase unit labels, slim separators, and no flip tiles, seams or gradients. Colour defaults to the surrounding text colour, so it works on light, dark and warm surfaces; pass `theme` to force a Kertin palette.
+
+```tsx
+import { Countdown, CountdownDisplay } from '@kertin/zeact/countdown';
+
+<Countdown
+  target={Date.now() + 2 * 86_400_000 + 3 * 3_600_000}
+  size="lg"
+  showDays
+/>;
+
+<CountdownDisplay value={{ hours: 4, minutes: 3, seconds: 2 }} showLabels={false} />;
+```
+
+`Countdown` ticks on second boundaries, accepts a `number`, `Date` or ISO string as `target`, supports a controlled `now` for coordinated clocks, and calls `onComplete` once. `CountdownDisplay` renders a supplied value for server-rendered or externally driven clocks. Both accept `size` (`sm`, `md`, `lg`), `labels`, `showDays` (`auto`, `true`, `false`), `showLabels`, `theme`, `className`, `style`, and an accessible `ariaLabel`. `countdownValue(milliseconds)` is exported for custom layouts.
 
 ### Notifications
 
