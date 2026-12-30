@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefCallback } from 'react';
 import { useLatest } from '../hooks/use-latest';
 import { drawActivePoint } from './active-point';
+import { chartFont, chartPalette } from './chart-theme';
 import type { RealtimeSeries, TimePoint } from './time-series';
 
-export type ChartTheme = 'dark' | 'light';
+export type ChartTheme = 'dark' | 'light' | 'warm';
 export type ChartMomentum = 'up' | 'down' | 'flat';
 export type ChartMode = 'line' | 'candle';
 
@@ -42,6 +43,9 @@ export interface ChartPadding {
 export interface RealtimeLineChartOptions {
   windowSeconds?: number;
   color?: string;
+  /** Direction colours for candles, momentum and percentage/value emphasis. */
+  positiveColor?: string;
+  negativeColor?: string;
   theme?: ChartTheme;
   grid?: boolean;
   area?: boolean;
@@ -81,20 +85,6 @@ export interface RealtimeLineChartBinding {
   canvasRef: RefCallback<HTMLCanvasElement>;
   canvas: HTMLCanvasElement | null;
 }
-
-interface Palette {
-  background: string;
-  grid: string;
-  label: string;
-  tooltip: string;
-}
-
-const DARK: Palette = {
-  background: '#0a0f18', grid: 'rgba(148,163,184,.14)', label: '#8b98ad', tooltip: '#f8fafc',
-};
-const LIGHT: Palette = {
-  background: '#ffffff', grid: 'rgba(71,85,105,.16)', label: '#64748b', tooltip: '#0f172a',
-};
 
 const defaultFormatValue = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 4 });
 const defaultFormatTime = (time: number) => new Date(time * 1_000).toLocaleTimeString();
@@ -218,8 +208,10 @@ export function useRealtimeLineChart(
         canvas.style.cursor = cursor;
         appliedCursor = cursor;
       }
-      const palette = config.theme === 'light' ? LIGHT : DARK;
-      const color = config.color ?? '#5271ff';
+      const palette = chartPalette(config.theme);
+      const color = config.color ?? palette.accent;
+      const positiveColor = config.positiveColor ?? palette.positive;
+      const negativeColor = config.negativeColor ?? palette.negative;
       const layers = config.layers?.filter((layer) => layer.visible !== false);
       const activeLayers: readonly ChartLayer[] = layers?.length
         ? layers
@@ -238,7 +230,7 @@ export function useRealtimeLineChart(
       const endTime = frozenTimeRef.current ?? Math.max(Date.now() / 1_000, latest?.time ?? 0);
       const startTime = endTime - windowSeconds;
       const padding: ChartPadding = {
-        top: config.padding?.top ?? 16,
+        top: config.padding?.top ?? (config.showValue ? 48 : 16),
         right: config.padding?.right ?? (config.badge === false ? 16 : 86),
         bottom: config.padding?.bottom ?? 26,
         left: config.padding?.left ?? 12,
@@ -266,7 +258,7 @@ export function useRealtimeLineChart(
           context.globalAlpha = 1;
           frameRef.current = requestAnimationFrame(paint);
         } else {
-          context.font = '13px system-ui, sans-serif';
+          context.font = chartFont(500, 13);
           context.textAlign = 'center';
           context.fillText(config.emptyText ?? 'No market data', cssWidth / 2, cssHeight / 2);
         }
@@ -320,7 +312,7 @@ export function useRealtimeLineChart(
       if (config.grid !== false) {
         context.strokeStyle = palette.grid;
         context.fillStyle = palette.label;
-        context.font = '11px system-ui, sans-serif';
+        context.font = chartFont(500, 11);
         context.textAlign = 'right';
         for (let row = 0; row <= 4; row += 1) {
           const y = padding.top + (plotHeight * row) / 4;
@@ -345,11 +337,11 @@ export function useRealtimeLineChart(
         entries.forEach((entry) => {
           const y = yFor(entry.price);
           const strength = 0.05 + (entry.size / maxSize) * 0.16;
-          context.fillStyle = entry.side === 'bid' ? '#34d399' : '#fb7185';
+          context.fillStyle = entry.side === 'bid' ? positiveColor : negativeColor;
           context.globalAlpha = strength;
           context.fillRect(padding.left, y - 6, plotWidth * (entry.size / maxSize), 12);
           context.globalAlpha = Math.min(0.7, strength * 3);
-          context.font = '10px system-ui, sans-serif';
+          context.font = chartFont(500, 10);
           context.textAlign = 'left';
           context.fillText(`${entry.side === 'bid' ? 'B' : 'A'} ${entry.size}`, padding.left + 4, y + 3);
           context.globalAlpha = 1;
@@ -367,7 +359,7 @@ export function useRealtimeLineChart(
         context.stroke();
         context.setLineDash([]);
         context.fillStyle = config.referenceLine.color ?? palette.label;
-        context.font = '11px system-ui, sans-serif';
+        context.font = chartFont(500, 11);
         context.textAlign = 'left';
         context.fillText(
           config.referenceLine.label ?? (config.formatValue ?? defaultFormatValue)(config.referenceLine.value),
@@ -416,12 +408,9 @@ export function useRealtimeLineChart(
           area.lineTo(tipX, padding.top + plotHeight);
           area.lineTo(firstX, padding.top + plotHeight);
           area.closePath();
-          const gradient = context.createLinearGradient(0, padding.top, 0, padding.top + plotHeight);
-          gradient.addColorStop(0, layer.color);
-          gradient.addColorStop(1, 'transparent');
           context.save();
-          context.globalAlpha = 0.22 * (1 - displayedMode);
-          context.fillStyle = gradient;
+          context.globalAlpha = 0.1 * (1 - displayedMode);
+          context.fillStyle = layer.color;
           context.fill(area);
           context.restore();
         }
@@ -433,6 +422,10 @@ export function useRealtimeLineChart(
         context.lineJoin = 'round';
         context.lineCap = 'round';
         context.stroke(line);
+        context.fillStyle = palette.background;
+        context.beginPath();
+        context.arc(tipX, layerTipY, 5.5, 0, Math.PI * 2);
+        context.fill();
         context.fillStyle = layer.color;
         context.beginPath();
         context.arc(tipX, layerTipY, 3.5, 0, Math.PI * 2);
@@ -450,7 +443,7 @@ export function useRealtimeLineChart(
         candles.forEach((candle) => {
           const x = xFor(candle.time + candleSeconds / 2);
           const rising = candle.close >= candle.open;
-          context.strokeStyle = rising ? '#34d399' : '#fb7185';
+          context.strokeStyle = rising ? positiveColor : negativeColor;
           context.fillStyle = context.strokeStyle;
           context.beginPath();
           context.moveTo(x, yFor(candle.high));
@@ -480,7 +473,7 @@ export function useRealtimeLineChart(
               vx: Math.cos(angle) * speed,
               vy: Math.sin(angle) * speed,
               life: 1,
-              color: momentum === 'up' ? '#34d399' : '#fb7185',
+              color: momentum === 'up' ? positiveColor : negativeColor,
             });
           }
         }
@@ -501,7 +494,7 @@ export function useRealtimeLineChart(
       }
 
       if (config.momentum !== false && activeLayers.length === 1) {
-        const momentumColor = momentum === 'up' ? '#34d399' : momentum === 'down' ? '#fb7185' : palette.label;
+        const momentumColor = momentum === 'up' ? positiveColor : momentum === 'down' ? negativeColor : palette.label;
         context.fillStyle = momentumColor;
         context.beginPath();
         if (momentum === 'down') {
@@ -519,11 +512,11 @@ export function useRealtimeLineChart(
 
       if (config.showValue) {
         const valueColor = config.valueMomentumColor
-          ? momentum === 'up' ? '#34d399' : momentum === 'down' ? '#fb7185' : palette.tooltip
+          ? momentum === 'up' ? positiveColor : momentum === 'down' ? negativeColor : palette.tooltip
           : palette.tooltip;
         context.fillStyle = valueColor;
         context.globalAlpha = 0.92;
-        context.font = '700 28px system-ui, sans-serif';
+        context.font = chartFont(600, 32);
         context.textAlign = 'left';
         context.fillText((config.formatValue ?? defaultFormatValue)(displayedValue), padding.left + 4, padding.top + 30);
         context.globalAlpha = 1;
@@ -531,15 +524,15 @@ export function useRealtimeLineChart(
 
       if (config.badge !== false) {
         const text = (config.formatValue ?? defaultFormatValue)(displayedValue);
-        context.font = '600 12px system-ui, sans-serif';
+        context.font = chartFont(600, 12);
         const width = context.measureText(text).width + 18;
         const x = cssWidth - width - 4;
         const y = Math.min(cssHeight - 27, Math.max(3, tipY - 13));
         const minimal = config.badgeVariant === 'minimal';
-        context.fillStyle = minimal ? (config.theme === 'light' ? '#ffffff' : '#f8fafc') : color;
-        roundedRect(context, x, y, width, 26, 7);
+        context.fillStyle = minimal ? palette.panel : color;
+        roundedRect(context, x, y, width, 26, 13);
         context.fill();
-        if (config.badgeTail !== false) {
+        if (config.badgeTail === true) {
           context.beginPath();
           context.moveTo(x, y + 9);
           context.lineTo(x - 6, y + 13);
@@ -547,7 +540,7 @@ export function useRealtimeLineChart(
           context.closePath();
           context.fill();
         }
-        context.fillStyle = minimal ? '#64748b' : '#fff';
+        context.fillStyle = minimal ? palette.label : '#fff';
         context.textAlign = 'center';
         context.fillText(text, x + width / 2, y + 17);
       }
@@ -577,7 +570,7 @@ export function useRealtimeLineChart(
             });
           }
           context.fillStyle = palette.tooltip;
-          context.font = '12px system-ui, sans-serif';
+          context.font = chartFont(400, 12);
           context.textAlign = 'left';
           const tooltip = `${(config.formatValue ?? defaultFormatValue)(point.value)} · ${(config.formatTime ?? defaultFormatTime)(point.time)}`;
           const tooltipX = padding.left + 5;

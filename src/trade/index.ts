@@ -1,3 +1,4 @@
+export * from './chart-theme';
 export * from './quote-store';
 export * from './realtime-line-chart';
 export * from './stacked-column-chart';

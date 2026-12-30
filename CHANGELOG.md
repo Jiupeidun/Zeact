@@ -4,6 +4,20 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Added the shared Kertin chart design system in `chart-theme.ts`: system-first SF Pro typography, light/dark/warm surface palettes, rounded pill controls, semantic positive/negative colours and reusable control-style helpers.
+- Added `positiveColor` and `negativeColor` overrides to `RealtimeLineChart` for candles, momentum, order-book depth, value emphasis and particles.
+- Added `warm` to the chart theme union and exported the chart palette and style helpers from `@kertin/zeact/trade`.
+
+### Changed
+
+- Redesigned `RealtimeLineChart` around the light-first Kertin palette: neutral surfaces, blue accent line by default, flat translucent area fill, rounded endpoint markers, pill badges without a default tail, larger value typography, system-font hover readouts and pill window/mode/series controls.
+- Redesigned `StackedColumnChart` to use the same palette, rounded tooltips, circular legend markers, responsive SVG label sizing and pill window controls. Its default theme is now `light`.
+- Rebuilt the demo site in the same white/grey/surface language, replaced neon accents with blog tokens, and added a light/dark theme switch covering all charts.
+
 ## [0.2.3] - 2026-12-19
 
 ### Fixed

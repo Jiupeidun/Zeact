@@ -2,6 +2,11 @@ import {
   useId, useMemo, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode,
 } from 'react';
 import { useRafState } from '../hooks/use-raf-state';
+import { useElementSize } from '../hooks/use-element-size';
+import {
+  CHART_FONT_FAMILY, chartControlStyle, chartFont, chartPalette, chartToolbarStyle,
+  type ChartPalette,
+} from './chart-theme';
 import type { ChartPadding, ChartTheme } from './use-realtime-line-chart';
 import { useChartControls } from './use-chart-controls';
 import type { ChartWindowOption } from './realtime-line-chart';
@@ -28,6 +33,15 @@ export interface StackedColumnPalette {
   label: string;
   tooltip: string;
   panel: string;
+  border: string;
+  accent: string;
+  accentText: string;
+  positive: string;
+  negative: string;
+  controlTrack: string;
+  controlActive: string;
+  controlText: string;
+  controlActiveText: string;
 }
 
 export interface StackedColumnChartProps {
@@ -57,8 +71,6 @@ export interface StackedColumnChartProps {
 const WIDTH = 920;
 const HEIGHT = 360;
 const DEFAULT_PADDING: ChartPadding = { top: 54, right: 58, bottom: 42, left: 48 };
-const DARK = { background: '#0a0f18', grid: 'rgba(148,163,184,.14)', label: '#8b98ad', tooltip: '#f8fafc', panel: 'rgba(15,23,42,.94)' };
-const LIGHT = { background: '#ffffff', grid: 'rgba(71,85,105,.16)', label: '#64748b', tooltip: '#0f172a', panel: 'rgba(255,255,255,.96)' };
 
 const defaultFormatValue = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 const defaultFormatTime = (time: number) => new Date(time * 1_000).toLocaleDateString();
@@ -106,7 +118,7 @@ export function StackedColumnChart(props: StackedColumnChartProps) {
     className,
     style,
     ariaLabel = 'Stacked column chart',
-    theme = 'dark',
+    theme = 'light',
     palette: paletteOverrides,
     grid = true,
     showLegend = true,
@@ -125,7 +137,12 @@ export function StackedColumnChart(props: StackedColumnChartProps) {
   const effectiveWindow = props.windowSeconds ?? controls.windowSeconds;
   const [activeTime, setActiveTime] = useRafState<number | null>(null);
   const titleId = useId();
-  const palette = { ...(theme === 'light' ? LIGHT : DARK), ...paletteOverrides };
+  const { ref: svgRef, size } = useElementSize<SVGSVGElement>();
+  const svgScale = size.width > 0 && size.height > 0
+    ? Math.min(size.width / WIDTH, size.height / viewBoxHeight)
+    : 1;
+  const svgFontSize = (pixels: number) => pixels / Math.max(0.35, svgScale);
+  const palette: ChartPalette = { ...chartPalette(theme), ...paletteOverrides };
   const padding = { ...DEFAULT_PADDING, ...props.padding };
   const plotWidth = WIDTH - padding.left - padding.right;
   const plotHeight = viewBoxHeight - padding.top - padding.bottom;
@@ -178,18 +195,9 @@ export function StackedColumnChart(props: StackedColumnChartProps) {
   const focusDatum = (event: FocusEvent<SVGGElement>, datum: StackedColumnDatum) => {
     if (event.currentTarget === event.target) setActive(datum);
   };
-  const buttonStyle = (selected: boolean): CSSProperties => ({
-    background: selected ? 'rgba(82,113,255,.9)' : theme === 'light' ? 'rgba(241,245,249,.94)' : 'rgba(15,23,42,.82)',
-    border: windowStyle === 'text' ? 0 : `1px solid ${palette.grid}`,
-    borderRadius: windowStyle === 'rounded' ? 999 : 6,
-    color: selected ? '#fff' : palette.label,
-    cursor: 'pointer',
-    font: '600 11px system-ui, sans-serif',
-    padding: windowStyle === 'text' ? '4px 5px' : '5px 8px',
-  });
-
   return <div className={className} style={{ height: '100%', position: 'relative', width: '100%', ...style }}>
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${WIDTH} ${viewBoxHeight}`}
       role="img"
       aria-label={ariaLabel}
@@ -200,10 +208,10 @@ export function StackedColumnChart(props: StackedColumnChartProps) {
     >
       <title id={titleId}>{ariaLabel}</title>
       <rect width={WIDTH} height={viewBoxHeight} fill={palette.background} />
-      {visible.length === 0 ? <text x={WIDTH / 2} y={viewBoxHeight / 2} fill={palette.label} fontSize="13" textAnchor="middle">{emptyText}</text> : <>
+      {visible.length === 0 ? <text x={WIDTH / 2} y={viewBoxHeight / 2} fill={palette.label} fontFamily={CHART_FONT_FAMILY} fontSize={svgFontSize(14)} fontWeight="500" textAnchor="middle">{emptyText}</text> : <>
         {grid && gridTicks.map((fraction) => {
           const y = padding.top + plotHeight * (1 - fraction);
-          return <g key={fraction}><line x1={padding.left} x2={padding.left + plotWidth} y1={y} y2={y} stroke={palette.grid} /><text x={WIDTH - 5} y={y + 4} fill={palette.label} fontSize="11" textAnchor="end">{formatValue(yMax * fraction)}</text></g>;
+          return <g key={fraction}><line x1={padding.left} x2={padding.left + plotWidth} y1={y} y2={y} stroke={palette.grid} /><text x={WIDTH - 5} y={y + 4} fill={palette.label} fontFamily={CHART_FONT_FAMILY} fontSize={svgFontSize(12)} fontWeight="500" textAnchor="end">{formatValue(yMax * fraction)}</text></g>;
         })}
         {visible.map((datum, datumIndex) => {
           const x = xPositions[datumIndex]!;
@@ -224,26 +232,26 @@ export function StackedColumnChart(props: StackedColumnChartProps) {
               cumulative += value;
               return value === 0 ? null : <rect key={layer.id} x={x - barWidth / 2} y={segmentTop} width={barWidth} height={Math.max(1, segmentBottom - segmentTop)} fill={layer.color} />;
             })}
-            {totalsVisible && total > 0 ? <text x={x} y={Math.max(padding.top + 10, yFor(total) - 6)} fill={palette.tooltip} fontSize="10" fontWeight="700" textAnchor="middle">{formatValue(total)}</text> : null}
+            {totalsVisible && total > 0 ? <text x={x} y={Math.max(padding.top + 10, yFor(total) - 6)} fill={palette.tooltip} fontFamily={CHART_FONT_FAMILY} fontSize={svgFontSize(13)} fontWeight="600" textAnchor="middle">{formatValue(total)}</text> : null}
             <rect x={x - Math.max(9, barWidth) / 2} y={padding.top} width={Math.max(9, barWidth)} height={plotHeight} fill="transparent" />
           </g>;
         })}
         {tickIndexes.map((index) => {
           const datum = visible[index];
           if (!datum) return null;
-          return <text key={datum.time} x={xPositions[index]} y={viewBoxHeight - 13} fill={palette.label} fontSize="11" textAnchor={index === 0 ? 'start' : index === visible.length - 1 ? 'end' : 'middle'}>{formatTime(datum.time)}</text>;
+          return <text key={datum.time} x={xPositions[index]} y={viewBoxHeight - 13} fill={palette.label} fontFamily={CHART_FONT_FAMILY} fontSize={svgFontSize(12)} fontWeight="500" textAnchor={index === 0 ? 'start' : index === visible.length - 1 ? 'end' : 'middle'}>{formatTime(datum.time)}</text>;
         })}
-        {activeDatum ? <line x1={xPositions[activeIndex]} x2={xPositions[activeIndex]} y1={padding.top} y2={padding.top + plotHeight} stroke={palette.tooltip} strokeDasharray="4 4" opacity=".55" /> : null}
+        {activeDatum ? <line x1={xPositions[activeIndex]} x2={xPositions[activeIndex]} y1={padding.top} y2={padding.top + plotHeight} stroke={palette.tooltip} strokeDasharray="4 4" opacity=".4" /> : null}
       </>}
     </svg>
-    {showLegend ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, left: padding.left / WIDTH * 100 + '%', position: 'absolute', top: 9 }} aria-hidden="true">
-      {layers.map((layer) => <span key={layer.id} style={{ alignItems: 'center', color: palette.label, display: 'inline-flex', font: '600 11px system-ui, sans-serif', gap: 5 }}><i style={{ background: layer.color, display: 'inline-block', height: 8, width: 8 }} />{layer.label ?? layer.id}</span>)}
+    {showLegend ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, left: padding.left / WIDTH * 100 + '%', position: 'absolute', top: 13 }} aria-hidden="true">
+      {layers.map((layer) => <span key={layer.id} style={{ alignItems: 'center', color: palette.label, display: 'inline-flex', fontFamily: CHART_FONT_FAMILY, fontSize: 12, fontWeight: 500, gap: 6 }}><i style={{ background: layer.color, borderRadius: '50%', display: 'inline-block', height: 7, width: 7 }} />{layer.label ?? layer.id}</span>)}
     </div> : null}
-    {windows?.length ? <div style={{ display: 'flex', gap: 5, position: 'absolute', right: 8, top: 8 }}>
-      {windows.map((option) => <button key={option.seconds} type="button" style={buttonStyle(effectiveWindow === option.seconds)} onClick={() => { controls.setWindowSeconds(option.seconds); onWindowChange?.(option.seconds); }}>{option.label}</button>)}
+    {windows?.length ? <div role="group" aria-label="Chart controls" style={chartToolbarStyle(palette, windowStyle)}>
+      {windows.map((option) => <button key={option.seconds} type="button" aria-pressed={effectiveWindow === option.seconds} style={chartControlStyle(palette, effectiveWindow === option.seconds, windowStyle)} onClick={() => { controls.setWindowSeconds(option.seconds); onWindowChange?.(option.seconds); }}>{option.label}</button>)}
     </div> : null}
-    {active ? <div style={{ background: palette.panel, border: `1px solid ${palette.grid}`, borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,.18)', color: palette.tooltip, left: `${xPositions[activeIndex]! / WIDTH * 100}%`, maxWidth: 240, padding: '9px 11px', pointerEvents: 'none', position: 'absolute', top: 46, transform: activeIndex < visible.length * .25 ? 'translateX(0)' : activeIndex > visible.length * .75 ? 'translateX(-100%)' : 'translateX(-50%)', zIndex: 2 }}>
-      {renderTooltip ? renderTooltip(active) : <><strong style={{ display: 'block', font: '700 12px system-ui, sans-serif', marginBottom: 6 }}>{formatTime(active.datum.time)} · {formatValue(active.total)} total</strong>{layers.map((layer) => <span key={layer.id} style={{ alignItems: 'center', color: palette.label, display: 'flex', font: '11px system-ui, sans-serif', gap: 6, justifyContent: 'space-between', minWidth: 120 }}><i style={{ background: layer.color, height: 7, width: 7 }} /><span style={{ flex: 1 }}>{layer.label ?? layer.id}</span><b style={{ color: palette.tooltip }}>{formatValue(layerValue(active.datum, layer.id))}</b></span>)}</>}
+    {active ? <div style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: 14, boxShadow: 'none', color: palette.tooltip, fontFamily: CHART_FONT_FAMILY, left: `${xPositions[activeIndex]! / WIDTH * 100}%`, maxWidth: 260, padding: '12px 14px', pointerEvents: 'none', position: 'absolute', top: 48, transform: activeIndex < visible.length * .25 ? 'translateX(0)' : activeIndex > visible.length * .75 ? 'translateX(-100%)' : 'translateX(-50%)', zIndex: 2 }}>
+      {renderTooltip ? renderTooltip(active) : <><strong style={{ display: 'block', font: chartFont(600, 13), marginBottom: 8 }}>{formatTime(active.datum.time)} · {formatValue(active.total)} total</strong>{layers.map((layer) => <span key={layer.id} style={{ alignItems: 'center', color: palette.label, display: 'flex', fontFamily: CHART_FONT_FAMILY, fontSize: 12, fontWeight: 500, gap: 8, justifyContent: 'space-between', minWidth: 140 }}><i style={{ background: layer.color, borderRadius: '50%', height: 7, width: 7 }} /><span style={{ flex: 1 }}>{layer.label ?? layer.id}</span><b style={{ color: palette.tooltip, fontWeight: 600 }}>{formatValue(layerValue(active.datum, layer.id))}</b></span>)}</>}
     </div> : null}
   </div>;
 }

@@ -65,4 +65,9 @@ describe('StackedColumnChart', () => {
     fireEvent.click(screen.getByRole('button', { name: '30D' }));
     expect(onWindowChange).toHaveBeenCalledWith(30);
   });
+
+  it('defaults to the light Kertin surface palette', () => {
+    const { container } = render(<div style={{ height: 360 }}><StackedColumnChart data={data} layers={layers} /></div>);
+    expect(container.querySelector('svg > rect')?.getAttribute('fill')).toBe('#F5F5F7');
+  });
 });

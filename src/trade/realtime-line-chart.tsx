@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import type { RealtimeSeries } from './time-series';
+import { chartControlStyle, chartPalette, chartToolbarStyle } from './chart-theme';
 import { useChartControls } from './use-chart-controls';
 import {
   useRealtimeLineChart, type ChartMode, type RealtimeLineChartOptions,
@@ -54,15 +55,7 @@ export function RealtimeLineChart(props: RealtimeLineChartProps) {
     windowSeconds: effectiveWindow,
   });
 
-  const buttonStyle = (active: boolean): CSSProperties => ({
-    background: active ? 'rgba(82,113,255,.9)' : 'rgba(15,23,42,.72)',
-    border: windowStyle === 'text' ? 0 : '1px solid rgba(148,163,184,.24)',
-    borderRadius: windowStyle === 'rounded' ? 999 : 6,
-    color: active ? '#fff' : '#aab5c8',
-    cursor: 'pointer',
-    font: '600 11px system-ui, sans-serif',
-    padding: windowStyle === 'text' ? '4px 5px' : '5px 8px',
-  });
+  const palette = chartPalette(options.theme);
 
   return (
     <div className={className} style={{ height: '100%', position: 'relative', width: '100%', ...style }}>
@@ -73,12 +66,13 @@ export function RealtimeLineChart(props: RealtimeLineChartProps) {
         style={{ display: 'block', height: '100%', touchAction: 'none', width: '100%' }}
       />
       {(windows?.length || allowModeToggle) && (
-        <div style={{ display: 'flex', gap: 5, position: 'absolute', right: 8, top: 8 }}>
+        <div role="group" aria-label="Chart controls" style={chartToolbarStyle(palette, windowStyle)}>
           {windows?.map((windowOption) => (
             <button
               key={windowOption.seconds}
               type="button"
-              style={buttonStyle(effectiveWindow === windowOption.seconds)}
+              aria-pressed={effectiveWindow === windowOption.seconds}
+              style={chartControlStyle(palette, effectiveWindow === windowOption.seconds, windowStyle)}
               onClick={() => {
                 controls.setWindowSeconds(windowOption.seconds);
                 onWindowChange?.(windowOption.seconds);
@@ -91,7 +85,8 @@ export function RealtimeLineChart(props: RealtimeLineChartProps) {
             <button
               key={mode}
               type="button"
-              style={buttonStyle(effectiveMode === mode)}
+              aria-pressed={effectiveMode === mode}
+              style={chartControlStyle(palette, effectiveMode === mode, windowStyle)}
               onClick={() => {
                 controls.setMode(mode);
                 onModeChange?.(mode);
@@ -103,19 +98,27 @@ export function RealtimeLineChart(props: RealtimeLineChartProps) {
         </div>
       )}
       {layers && layers.length > 1 && (
-        <div style={{ bottom: 7, display: 'flex', gap: 5, left: 8, position: 'absolute' }}>
+        <div
+          role="group"
+          aria-label="Chart series"
+          style={{ ...chartToolbarStyle(palette, windowStyle), top: 'auto', right: 'auto', bottom: 8, left: 8 }}
+        >
           {layers.map((layer) => (
             <button
               key={layer.id}
               type="button"
-              style={{ ...buttonStyle(layer.visible !== false), borderColor: layer.color }}
+              aria-pressed={layer.visible !== false}
+              style={{
+                ...chartControlStyle(palette, layer.visible !== false, windowStyle),
+                opacity: layer.visible !== false ? 1 : 0.55,
+              }}
               onClick={() => {
                 const visible = !controls.isLayerVisible(layer.id);
                 controls.toggleLayer(layer.id);
                 onSeriesToggle?.(layer.id, visible);
               }}
             >
-              <span style={{ color: layer.color }}>●</span> {layer.label ?? layer.id}
+              <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: layer.color, display: 'inline-block' }} /> {layer.label ?? layer.id}
             </button>
           ))}
         </div>

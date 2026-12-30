@@ -53,16 +53,17 @@ const initialMessages: Message[] = Array.from({ length: 2_000 }, (_, index) => (
 }));
 
 const predictionLayers = [
-  { id: 'yes', label: 'Yes', color: '#78f6ca', series: createRealtimeSeries(1_024) },
-  { id: 'no', label: 'No', color: '#ff7a9c', series: createRealtimeSeries(1_024) },
-  { id: 'undecided', label: 'Undecided', color: '#8ea6ff', series: createRealtimeSeries(1_024) },
+  { id: 'yes', label: 'Yes', color: '#0071E3', series: createRealtimeSeries(1_024) },
+  { id: 'no', label: 'No', color: '#248A3D', series: createRealtimeSeries(1_024) },
+  { id: 'undecided', label: 'Undecided', color: '#B64400', series: createRealtimeSeries(1_024) },
 ];
 
 const trainingLayers = [
-  { id: 'pullups', label: 'Pull-ups', color: '#8ea6ff' },
-  { id: 'squats', label: 'Squats', color: '#78f6ca' },
-  { id: 'kegels', label: 'Kegels', color: '#ff9b68' },
+  { id: 'pullups', label: 'Pull-ups', color: '#0071E3' },
+  { id: 'squats', label: 'Squats', color: '#248A3D' },
+  { id: 'kegels', label: 'Kegels', color: '#B64400' },
 ] as const;
+const darkSeries = ['#2997FF', '#30D158', '#FFB340'] as const;
 const trainingData = Array.from({ length: 18 }, (_, index) => ({
   time: Date.UTC(2026, 7, index + 1) / 1_000,
   values: {
@@ -92,7 +93,7 @@ const QuoteRow = memo(function QuoteRow({ symbol }: { symbol: string }) {
   );
 });
 
-function MarketChart() {
+function MarketChart({ theme }: { theme: 'light' | 'dark' }) {
   const series = useQuoteTimeline(quoteStore, 'BTC/USDT', {
     capacity: 2_048,
     selectValue: (quote) => quote.price,
@@ -110,8 +111,7 @@ function MarketChart() {
       <div className="market-chart">
         <RealtimeLineChart
           series={series}
-          color="#78f6ca"
-          theme="dark"
+          theme={theme}
           grid
           area
           crosshair
@@ -121,9 +121,9 @@ function MarketChart() {
             { label: '30s', seconds: 30 },
             { label: '1m', seconds: 60 },
           ]}
-          windowStyle="text"
+          windowStyle="rounded"
           momentum
-          pulse
+          pulse={false}
           showValue
           valueMomentumColor
           formatValue={(value) => `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
@@ -133,7 +133,7 @@ function MarketChart() {
   );
 }
 
-function PredictionChart() {
+function PredictionChart({ theme }: { theme: 'light' | 'dark' }) {
   useEffect(() => {
     let yes = 48;
     let no = 34;
@@ -150,6 +150,10 @@ function PredictionChart() {
     const timer = window.setInterval(push, 180);
     return () => window.clearInterval(timer);
   }, []);
+  const layers = predictionLayers.map((layer, index) => ({
+    ...layer,
+    color: theme === 'dark' ? darkSeries[index]! : ['#0071E3', '#248A3D', '#B64400'][index]!,
+  }));
 
   return (
     <section className="panel prediction-panel">
@@ -161,9 +165,10 @@ function PredictionChart() {
       <div className="market-chart prediction-chart">
         <RealtimeLineChart
           series={predictionLayers[0]!.series}
-          layers={predictionLayers}
+          layers={layers}
+          theme={theme}
           windows={[{ label: '15s', seconds: 15 }, { label: '30s', seconds: 30 }]}
-          windowStyle="text"
+          windowStyle="rounded"
           badge={false}
           area={false}
           grid
@@ -171,14 +176,15 @@ function PredictionChart() {
           formatValue={(value) => `${value.toFixed(1)}%`}
         />
       </div>
-      <div className="legend">
-        {predictionLayers.map((layer) => <span key={layer.id}><i style={{ background: layer.color }} />{layer.label}</span>)}
-      </div>
     </section>
   );
 }
 
-function StackedVolumeChart() {
+function StackedVolumeChart({ theme }: { theme: 'light' | 'dark' }) {
+  const layers = trainingLayers.map((layer, index) => ({
+    ...layer,
+    color: theme === 'dark' ? darkSeries[index]! : ['#0071E3', '#248A3D', '#B64400'][index]!,
+  }));
   return (
     <section className="panel stacked-panel">
       <div className="panel-heading">
@@ -188,10 +194,11 @@ function StackedVolumeChart() {
       <div className="market-chart stacked-chart">
         <StackedColumnChart
           data={trainingData}
-          layers={trainingLayers}
+          layers={layers}
+          theme={theme}
           ariaLabel="Daily training repetitions by exercise"
           windows={[{ label: 'All', seconds: 365 * 86_400 }, { label: '7D', seconds: 7 * 86_400 }]}
-          windowStyle="text"
+          windowStyle="rounded"
           formatTime={(time) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(time * 1_000))}
           formatValue={(value) => `${Math.round(value)}`}
         />
@@ -278,6 +285,10 @@ function ChatDemo() {
 }
 
 function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   useEffect(() => {
     const timer = window.setInterval(() => {
       const symbol = symbols[Math.floor(Math.random() * symbols.length)]!;
@@ -299,12 +310,13 @@ function App() {
         <div className="nav-links">
           <a href="#demos">Demos</a>
           <a href="https://github.com/Jiupeidun/Zeact" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'Dark' : 'Light'}</button>
         </div>
       </nav>
 
       <header id="top" className="hero">
         <div className="hero-copy">
-          <span className="release-pill"><i /> React 18 · Experimental 0.1</span>
+          <span className="release-pill"><i /> React 18 · Version 0.3</span>
           <h1>React primitives for<br /><em>real-time interfaces.</em></h1>
           <p>Purpose-built hooks, stores, and components for chat timelines, market data, live charts, and frame-synchronized media.</p>
           <div className="hero-actions">
@@ -339,12 +351,12 @@ function App() {
             <div><span className="eyebrow">SELECTIVE SUBSCRIPTIONS</span><h2>Market data</h2></div>
             <span className="status-badge">125 ticks/s</span>
           </div>
-          <MarketChart />
+          <MarketChart theme={theme} />
           <div className="quotes">{symbols.map((symbol) => <QuoteRow key={symbol} symbol={symbol} />)}</div>
         </section>
         <ChatDemo />
-        <PredictionChart />
-        <StackedVolumeChart />
+        <PredictionChart theme={theme} />
+        <StackedVolumeChart theme={theme} />
         <LiveDemo />
       </div>
 

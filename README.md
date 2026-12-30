@@ -63,6 +63,28 @@ function PriceCell({ symbol }: { symbol: string }) {
 quotes.push({ symbol: 'BTC/USDT', price: 65240.5, changePercent: 1.82, timestamp: Date.now() });
 ```
 
+### Charts
+
+`RealtimeLineChart` and `StackedColumnChart` share the same visual language as the Kertin blog and Aside: system-first SF Pro typography, white/grey/dark card surfaces, a restrained blue accent, subtle dividers, rounded pill controls and rounded tooltips.
+
+```tsx
+import { createRealtimeSeries, RealtimeLineChart } from '@kertin/zeact/trade';
+
+const series = createRealtimeSeries(1_024);
+series.append({ time: Date.now() / 1_000, value: 68_421.12 });
+
+<RealtimeLineChart
+  series={series}
+  theme="light"
+  area
+  curve="soft"
+  windowStyle="rounded"
+  windows={[{ label: '10s', seconds: 10 }, { label: '1m', seconds: 60 }]}
+/>;
+```
+
+Charts default to the light theme and also accept `dark` and `warm`. The exported `CHART_PALETTES`, `chartPalette`, `chartFont`, `chartToolbarStyle`, and `chartControlStyle` helpers expose the font, surfaces, labels, grid, positive/negative colours and control colours used by both components. `RealtimeLineChart` gives a single line the theme accent by default; pass `color` for a brand colour, or `positiveColor` / `negativeColor` to override candles, momentum, order-book depth and value emphasis. `StackedColumnChart` accepts `palette` overrides for its surface tokens. Area fills are flat and translucent, axis labels scale with the rendered chart, and segmented window controls use the same pill treatment as the blog.
+
 ### Notifications
 
 Wrap the application once, then call `useToast()` from any descendant. Notifications are centered near the top or bottom edge, respect safe areas, are accessible, animated, auto-dismissed by default, and can be closed manually.
@@ -103,6 +125,7 @@ function LivePlayer({ src }: { src: string }) {
 - Coalesce frame-bound work and keep streaming histories bounded.
 - Preserve the user's viewport when new chat messages or market ticks arrive.
 - Keep transport choices outside the library; WebSocket, SSE, polling, and fixtures can feed the same stores.
+- Draw charts from the shared `chart-theme.ts` palette, typography and control primitives; do not introduce a separate font stack or legacy neon colours.
 - Prefer public React contracts and explicit browser boundaries.
 
 DOM measurement, canvas, media, visibility, and reduced-motion features activate in the browser. Pass `null` until a browser element is available when rendering on the server. `ResizeObserver` is required for element measurement; video frame callbacks fall back to animation frames when unavailable.
