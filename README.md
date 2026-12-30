@@ -87,7 +87,7 @@ Charts default to the light theme and also accept `dark` and `warm`. The exporte
 
 ### Notifications
 
-Wrap the application once, then call `useToast()` from any descendant. Notifications are centered near the top or bottom edge, respect safe areas, are accessible, animated, auto-dismissed by default, and can be closed manually.
+Wrap the application once, then call `useToast()` from any descendant. Notifications are centered near the top or bottom edge, respect safe areas, are accessible, animated, auto-dismissed by default, and can be closed manually. Their visual treatment follows the same Kertin light/dark surface language as the charts and reads the host's `--blue`, `--elevated`, `--ink`, `--line`, `--surface-raised`, `--market-down`, `--market-caution` and `--danger` variables when present.
 
 ```tsx
 import { ToastProvider, useToast } from '@kertin/zeact/notify';

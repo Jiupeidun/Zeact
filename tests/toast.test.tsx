@@ -53,7 +53,7 @@ describe('ToastProvider', () => {
     vi.useFakeTimers();
     render(<ToastProvider variant="brand"><Demo /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'action' }));
-    expect(screen.getByRole('status').style.background).toBe('rgb(29, 155, 240)');
+    expect(screen.getByRole('status').style.background).toContain('var(--blue');
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(document.body.dataset.undone).toBe('yes');
     act(() => vi.advanceTimersByTime(160));

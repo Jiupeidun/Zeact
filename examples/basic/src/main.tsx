@@ -316,7 +316,7 @@ function App() {
 
       <header id="top" className="hero">
         <div className="hero-copy">
-          <span className="release-pill"><i /> React 18 · Version 0.3</span>
+          <span className="release-pill"><i /> React 18 · Version 0.3.1</span>
           <h1>React primitives for<br /><em>real-time interfaces.</em></h1>
           <p>Purpose-built hooks, stores, and components for chat timelines, market data, live charts, and frame-synchronized media.</p>
           <div className="hero-actions">

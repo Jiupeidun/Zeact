@@ -4,6 +4,12 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+### Changed
+
+- Restyled `ToastProvider` to the same Kertin surface language as the charts: system typography, semantic accent strip, rounded white elevated cards, soft popover shadow, brand-blue actions and theme-aware CSS-variable fallbacks. Toast geometry, placement, safe-area offsets, actions, persistence and animation contracts are unchanged.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

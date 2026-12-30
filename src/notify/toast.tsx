@@ -57,17 +57,18 @@ interface ToastItem {
 
 const EXIT_DURATION = 160;
 const ToastContext = createContext<ToastApi | null>(null);
+const SYSTEM_FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
 const NEUTRAL_COLORS: Record<ToastType, { accent: string; background: string }> = {
-  info: { accent: '#60a5fa', background: '#172554' },
-  success: { accent: '#34d399', background: '#052e2b' },
-  warning: { accent: '#fbbf24', background: '#422006' },
-  error: { accent: '#fb7185', background: '#4c0519' },
+  info: { accent: 'var(--blue, #0071E3)', background: 'var(--elevated, #FFFFFF)' },
+  success: { accent: 'var(--market-down, #248A3D)', background: 'var(--elevated, #FFFFFF)' },
+  warning: { accent: 'var(--market-caution, #B64400)', background: 'var(--elevated, #FFFFFF)' },
+  error: { accent: 'var(--danger, #D70015)', background: 'var(--elevated, #FFFFFF)' },
 };
 const BRAND_COLORS: Record<ToastType, { accent: string; background: string }> = {
-  info: { accent: '#ffffff', background: '#1d9bf0' },
-  success: { accent: '#ffffff', background: '#1d9bf0' },
-  warning: { accent: '#ffffff', background: '#b66b00' },
-  error: { accent: '#ffffff', background: '#d92736' },
+  info: { accent: '#ffffff', background: 'var(--blue, #0071E3)' },
+  success: { accent: '#ffffff', background: 'var(--blue, #0071E3)' },
+  warning: { accent: '#ffffff', background: '#B64400' },
+  error: { accent: '#ffffff', background: '#D70015' },
 };
 
 const viewportStyle: CSSProperties = {
@@ -75,21 +76,11 @@ const viewportStyle: CSSProperties = {
   inset: 0, pointerEvents: 'none', position: 'fixed', zIndex: 2_147_483_000,
 };
 const toastStyle: CSSProperties = {
-  alignItems: 'center', border: '1px solid rgba(255,255,255,.18)', borderRadius: 8,
-  boxShadow: '0 12px 36px rgba(0,0,0,.24)', color: '#fff', display: 'flex',
-  font: '650 15px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  alignItems: 'center', border: '1px solid var(--line, #D2D2D7)', borderRadius: 16,
+  boxShadow: '0 18px 50px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.06)', color: 'var(--ink, #1D1D1F)', display: 'flex',
+  font: `500 14px/1.45 ${SYSTEM_FONT_FAMILY}`,
   gap: 12, justifyContent: 'space-between', maxWidth: 'min(calc(100vw - 32px), 520px)',
   minWidth: 'min(calc(100vw - 32px), 280px)', padding: '13px 16px', pointerEvents: 'auto',
-};
-const actionStyle: CSSProperties = {
-  background: 'transparent', border: 0, color: 'inherit', cursor: 'pointer',
-  flex: '0 0 auto', font: 'inherit', fontWeight: 800, padding: '3px 1px', textDecoration: 'underline',
-  textUnderlineOffset: 3,
-};
-const dismissStyle: CSSProperties = {
-  alignItems: 'center', background: 'rgba(0,0,0,.12)', border: 0, borderRadius: '50%',
-  color: 'inherit', cursor: 'pointer', display: 'inline-flex', flex: '0 0 auto',
-  fontSize: 18, height: 26, justifyContent: 'center', lineHeight: 1, padding: 0, width: 26,
 };
 
 const animationStyles = `
@@ -184,6 +175,17 @@ export function ToastProvider({ children, duration = 3_200, maxToasts = 3, offse
       <style>{animationStyles}</style>
       {toasts.map((toast) => {
         const colors = colorsByType[toast.type];
+        const brand = variant === 'brand';
+        const actionStyle: CSSProperties = {
+          background: brand ? 'rgba(255,255,255,.16)' : 'transparent', border: 0,
+          color: brand ? 'inherit' : colors.accent, cursor: 'pointer', flex: '0 0 auto',
+          font: 'inherit', fontWeight: 600, padding: '4px 10px', borderRadius: 999, textDecoration: 'none',
+        };
+        const dismissStyle: CSSProperties = {
+          alignItems: 'center', background: brand ? 'rgba(255,255,255,.18)' : 'var(--surface-raised, #EBEBED)', border: 0,
+          borderRadius: '50%', color: 'inherit', cursor: 'pointer', display: 'inline-flex', flex: '0 0 auto',
+          fontSize: 17, height: 26, justifyContent: 'center', lineHeight: 1, padding: 0, width: 26,
+        };
         const direction = isTop ? 'top' : 'bottom';
         const animation = toast.closing
           ? `zeact-toast-out-${direction} ${EXIT_DURATION}ms cubic-bezier(.4,0,1,1) forwards`
@@ -193,7 +195,7 @@ export function ToastProvider({ children, duration = 3_200, maxToasts = 3, offse
           data-zeact-toast=""
           key={toast.id}
           role={toast.type === 'error' ? 'alert' : 'status'}
-          style={{ ...toastStyle, animation, background: colors.background, borderColor: variant === 'brand' ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.14)', borderLeft: variant === 'neutral' ? `3px solid ${colors.accent}` : undefined }}
+          style={{ ...toastStyle, animation, background: colors.background, color: brand ? '#FFFFFF' : 'var(--ink, #1D1D1F)', borderColor: brand ? 'transparent' : 'var(--line, #D2D2D7)', borderLeft: brand ? undefined : `3px solid ${colors.accent}` }}
         >
           <span style={{ flex: '1 1 auto', minWidth: 0 }}>{toast.message}</span>
           {toast.action ? <button onClick={() => { toast.action?.onClick(); dismiss(toast.id); }} style={actionStyle} type="button">{toast.action.label}</button> : null}
