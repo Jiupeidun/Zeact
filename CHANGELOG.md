@@ -4,9 +4,15 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
 ### Added
 
 - Added a dedicated Zeact favicon set for the demo site: a blue rounded tile with the white Z brand mark, shipped as SVG, a multi-size ICO fallback and an Apple touch icon.
+
+### Fixed
+
+- Fixed `CountdownDisplay` separators in both labelled timers and unlabelled clocks. The separators are now two CSS dots centred on the digit row, so they no longer drift toward the unit labels or depend on the font's colon baseline at any `sm`, `md` or `lg` size.
 
 ## [0.4.0] - 2026-12-30
 

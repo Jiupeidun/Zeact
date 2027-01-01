@@ -50,11 +50,12 @@ const SIZE_SPECS: Record<CountdownSize, {
   gap: number;
   labelGap: number;
   separatorWidth: number;
-  separatorDigit: number;
+  separatorDot: number;
+  separatorGap: number;
 }> = {
-  sm: { digit: 22, label: 9, gap: 5, labelGap: 4, separatorWidth: 4, separatorDigit: 16 },
-  md: { digit: 30, label: 10, gap: 8, labelGap: 6, separatorWidth: 6, separatorDigit: 20 },
-  lg: { digit: 44, label: 11, gap: 12, labelGap: 8, separatorWidth: 8, separatorDigit: 28 },
+  sm: { digit: 22, label: 9, gap: 5, labelGap: 4, separatorWidth: 4, separatorDot: 2.5, separatorGap: 3.25 },
+  md: { digit: 30, label: 10, gap: 8, labelGap: 6, separatorWidth: 6, separatorDot: 3, separatorGap: 4.5 },
+  lg: { digit: 44, label: 11, gap: 12, labelGap: 8, separatorWidth: 8, separatorDot: 4, separatorGap: 6.5 },
 };
 
 function safeUnit(value: number | undefined) {
@@ -148,18 +149,24 @@ export function CountdownDisplay({
         whiteSpace: 'nowrap',
       }}
     >
-      {units.map((unit, index) => <span key={unit.key} style={{ alignItems: 'center', display: 'inline-flex' }}>
-        {index > 0 ? <span style={{
-          alignItems: 'center',
-          display: 'inline-flex',
-          fontSize: spec.separatorDigit,
-          fontWeight: 500,
-          height: digitLineHeight,
-          justifyContent: 'center',
-          lineHeight: 1,
-          minWidth: spec.separatorWidth,
-          opacity: 0.32,
-        }}>:</span> : null}
+      {units.map((unit, index) => <span key={unit.key} data-countdown-unit={unit.key} style={{ alignItems: 'flex-start', display: 'inline-flex' }}>
+        {index > 0 ? <span
+          aria-hidden="true"
+          data-countdown-separator=""
+          style={{
+            alignItems: 'center',
+            display: 'inline-flex',
+            flexDirection: 'column',
+            gap: spec.separatorGap,
+            height: digitLineHeight,
+            justifyContent: 'center',
+            minWidth: spec.separatorWidth,
+            opacity: 0.32,
+          }}
+        >
+          <span style={{ backgroundColor: 'currentColor', borderRadius: '50%', display: 'block', height: spec.separatorDot, width: spec.separatorDot }} />
+          <span style={{ backgroundColor: 'currentColor', borderRadius: '50%', display: 'block', height: spec.separatorDot, width: spec.separatorDot }} />
+        </span> : null}
         <span style={{ display: 'inline-grid', justifyItems: 'center', rowGap: spec.labelGap }}>
           <span style={{
             display: 'inline-flex',

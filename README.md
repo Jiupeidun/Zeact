@@ -88,7 +88,7 @@ Charts default to the light theme and also accept `dark` and `warm`. The exporte
 
 ### Countdown
 
-`@kertin/zeact/countdown` provides an Apple-style timer display: large system-font tabular digits, quiet uppercase unit labels, slim separators, and no flip tiles, seams or gradients. Colour defaults to the surrounding text colour, so it works on light, dark and warm surfaces; pass `theme` to force a Kertin palette.
+`@kertin/zeact/countdown` provides an Apple-style timer display: large system-font tabular digits, quiet uppercase unit labels, slim dot separators centred on the digit row, and no flip tiles, seams or gradients. The separators keep their alignment whether unit labels are shown or hidden. Colour defaults to the surrounding text colour, so it works on light, dark and warm surfaces; pass `theme` to force a Kertin palette.
 
 ```tsx
 import { Countdown, CountdownDisplay } from '@kertin/zeact/countdown';

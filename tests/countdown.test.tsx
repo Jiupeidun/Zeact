@@ -36,6 +36,43 @@ describe('Countdown', () => {
     expect(html).toContain('aria-label="4 hours, 3 minutes, 2 seconds"');
   });
 
+  it('centers dot separators on the digit row whether or not unit labels are shown', () => {
+    const labelled = render(<CountdownDisplay value={{ days: 13, hours: 0, minutes: 8, seconds: 16 }} showDays showLabels size="sm" />);
+    for (const unit of labelled.container.querySelectorAll<HTMLElement>('[data-countdown-unit]')) {
+      expect(unit.style.alignItems).toBe('flex-start');
+    }
+    const labelledSeparators = [...labelled.container.querySelectorAll<HTMLElement>('[data-countdown-separator]')];
+    expect(labelledSeparators).toHaveLength(3);
+    for (const separator of labelledSeparators) {
+      expect(separator.style.height).toBe('23px');
+      expect(separator.style.justifyContent).toBe('center');
+      expect(separator.style.flexDirection).toBe('column');
+      expect(separator.getAttribute('aria-hidden')).toBe('true');
+      expect(separator.textContent).toBe('');
+      expect(separator.children).toHaveLength(2);
+      for (const dot of separator.children) {
+        expect((dot as HTMLElement).style.width).toBe('2.5px');
+        expect((dot as HTMLElement).style.height).toBe('2.5px');
+        expect((dot as HTMLElement).style.borderRadius).toBe('50%');
+      }
+    }
+    expect(labelled.container.textContent).toContain('Days');
+    cleanup();
+
+    const unlabelled = render(<CountdownDisplay value={{ hours: 7, minutes: 51, seconds: 53 }} showDays={false} showLabels={false} size="md" />);
+    for (const unit of unlabelled.container.querySelectorAll<HTMLElement>('[data-countdown-unit]')) {
+      expect(unit.style.alignItems).toBe('flex-start');
+    }
+    const clockSeparators = [...unlabelled.container.querySelectorAll<HTMLElement>('[data-countdown-separator]')];
+    expect(clockSeparators).toHaveLength(2);
+    for (const separator of clockSeparators) {
+      expect(separator.style.height).toBe('31px');
+      expect(separator.children).toHaveLength(2);
+    }
+    expect(unlabelled.container.textContent).not.toContain('Hrs');
+    expect(unlabelled.container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('7 hours, 51 minutes, 53 seconds');
+  });
+
   it('ticks down every second and supports controlled time', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
