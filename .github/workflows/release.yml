@@ -53,4 +53,4 @@ jobs:
           # setup-node's registry-url writes an authToken placeholder that steers
           # npm into token auth and away from GitHub OIDC trusted publishing.
           unset NODE_AUTH_TOKEN
-          npm publish
+          npm publish --provenance --access public
