@@ -23,7 +23,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Verify release tag
@@ -48,4 +47,10 @@ jobs:
 
       - name: Publish package
         if: steps.registry.outputs.published != 'true'
-        run: npm publish
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+        run: |
+          # setup-node's registry-url writes an authToken placeholder that steers
+          # npm into token auth and away from GitHub OIDC trusted publishing.
+          unset NODE_AUTH_TOKEN
+          npm publish
