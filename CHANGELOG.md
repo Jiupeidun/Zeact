@@ -4,6 +4,12 @@ All notable changes to Zeact will be documented in this file. The project follow
 
 ## [Unreleased]
 
+## [0.4.2] - 2027-01-03
+
+### Fixed
+
+- Centered `CountdownDisplay` dot separators between adjacent units by splitting the inter-unit spacing around each separator. The digits and separator keep the same total width, while the gap before and after the dots is now equal.
+
 ## [0.4.1] - 2027-01-01
 
 ### Added

@@ -144,7 +144,9 @@ export function CountdownDisplay({
         display: 'inline-flex',
         fontFeatureSettings: '"tnum"',
         fontVariantNumeric: 'tabular-nums',
-        gap: spec.gap,
+        // Split the space around each separator so it does not sit against
+        // the following unit. Total width stays the same as the old layout.
+        gap: spec.gap / 2,
         lineHeight: 1,
         whiteSpace: 'nowrap',
       }}
@@ -160,6 +162,7 @@ export function CountdownDisplay({
             gap: spec.separatorGap,
             height: digitLineHeight,
             justifyContent: 'center',
+            marginRight: spec.gap / 2,
             minWidth: spec.separatorWidth,
             opacity: 0.32,
           }}

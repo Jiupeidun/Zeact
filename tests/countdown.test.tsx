@@ -36,17 +36,19 @@ describe('Countdown', () => {
     expect(html).toContain('aria-label="4 hours, 3 minutes, 2 seconds"');
   });
 
-  it('centers dot separators on the digit row whether or not unit labels are shown', () => {
+  it('centers dot separators horizontally between units and vertically on the digit row', () => {
     const labelled = render(<CountdownDisplay value={{ days: 13, hours: 0, minutes: 8, seconds: 16 }} showDays showLabels size="sm" />);
     for (const unit of labelled.container.querySelectorAll<HTMLElement>('[data-countdown-unit]')) {
       expect(unit.style.alignItems).toBe('flex-start');
     }
+    expect((labelled.container.querySelector('[role="img"]')?.firstElementChild as HTMLElement).style.gap).toBe('2.5px');
     const labelledSeparators = [...labelled.container.querySelectorAll<HTMLElement>('[data-countdown-separator]')];
     expect(labelledSeparators).toHaveLength(3);
     for (const separator of labelledSeparators) {
       expect(separator.style.height).toBe('23px');
       expect(separator.style.justifyContent).toBe('center');
       expect(separator.style.flexDirection).toBe('column');
+      expect(separator.style.marginRight).toBe('2.5px');
       expect(separator.getAttribute('aria-hidden')).toBe('true');
       expect(separator.textContent).toBe('');
       expect(separator.children).toHaveLength(2);
@@ -63,14 +65,26 @@ describe('Countdown', () => {
     for (const unit of unlabelled.container.querySelectorAll<HTMLElement>('[data-countdown-unit]')) {
       expect(unit.style.alignItems).toBe('flex-start');
     }
+    expect((unlabelled.container.querySelector('[role="img"]')?.firstElementChild as HTMLElement).style.gap).toBe('4px');
     const clockSeparators = [...unlabelled.container.querySelectorAll<HTMLElement>('[data-countdown-separator]')];
     expect(clockSeparators).toHaveLength(2);
     for (const separator of clockSeparators) {
       expect(separator.style.height).toBe('31px');
+      expect(separator.style.marginRight).toBe('4px');
       expect(separator.children).toHaveLength(2);
     }
     expect(unlabelled.container.textContent).not.toContain('Hrs');
     expect(unlabelled.container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('7 hours, 51 minutes, 53 seconds');
+    cleanup();
+
+    const large = render(<CountdownDisplay value={{ hours: 2, minutes: 3, seconds: 4 }} showDays={false} showLabels={false} size="lg" />);
+    expect((large.container.querySelector('[role="img"]')?.firstElementChild as HTMLElement).style.gap).toBe('6px');
+    const largeSeparators = [...large.container.querySelectorAll<HTMLElement>('[data-countdown-separator]')];
+    expect(largeSeparators).toHaveLength(2);
+    for (const separator of largeSeparators) {
+      expect(separator.style.marginRight).toBe('6px');
+      expect(separator.style.height).toBe('46px');
+    }
   });
 
   it('ticks down every second and supports controlled time', () => {
